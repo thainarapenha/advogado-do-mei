@@ -1,5 +1,5 @@
-export type { CartItem, Product } from "@/types/catalog";
-import type { CartItem, Product } from "@/types/catalog";
+export type { CartItem, Product } from "@/types/catalog"
+import type { CartItem, Product } from "@/types/catalog"
 export const products: Product[] = [
   {
     id: "guia",
@@ -33,12 +33,12 @@ export const products: Product[] = [
     cover: "combo",
     format: "E-book + planilhas",
   },
-];
+]
 export function addItem(cart: CartItem[], id: string): CartItem[] {
-  if (!products.some((p) => p.id === id)) return cart;
+  if (!products.some((p) => p.id === id)) return cart
   return cart.some((i) => i.id === id)
     ? cart.map((i) => (i.id === id ? { ...i, quantity: i.quantity + 1 } : i))
-    : [...cart, { id, quantity: 1 }];
+    : [...cart, { id, quantity: 1 }]
 }
 export function setQuantity(
   cart: CartItem[],
@@ -49,14 +49,14 @@ export function setQuantity(
     ? cart.filter((i) => i.id !== id)
     : cart.map((i) =>
         i.id === id ? { ...i, quantity: Math.floor(quantity) } : i,
-      );
+      )
 }
 export function cartTotal(cart: CartItem[]): number {
   return cart.reduce(
     (total, i) =>
       total + (products.find((p) => p.id === i.id)?.price ?? 0) * i.quantity,
     0,
-  );
+  )
 }
 export const currency = (value: number) =>
-  value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })

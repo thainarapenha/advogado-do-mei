@@ -1,5 +1,5 @@
-import { HomePage } from "@/pages/HomePage";
+import { HomePage } from "@/pages/HomePage"
 
 export function AppRoutes() {
-  return <HomePage />;
+  return <HomePage />
 }

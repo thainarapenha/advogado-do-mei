@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest"
 
-import { routes } from "@/routes/config";
+import { routes } from "@/routes/config"
 
 describe("App routes", () => {
   it("exposes the landing page at /", () => {
-    expect(routes.home).toBe("/");
-  });
-});
+    expect(routes.home).toBe("/")
+  })
+})

@@ -1,3 +1,3 @@
 export const routes = {
   home: "/",
-} as const;
+} as const

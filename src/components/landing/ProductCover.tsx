@@ -1,13 +1,13 @@
-import { FileSpreadsheet, Scale } from "lucide-react";
+import { FileSpreadsheet, Scale } from "lucide-react"
 
-import type { Product } from "@/types/catalog";
+import type { Product } from "@/types/catalog"
 
 type ProductCoverProps = {
-  product: Product;
-  small?: boolean;
-};
+  product: Product
+  small?: boolean
+}
 
-export function ProductCover({ product, small = false }: ProductCoverProps) {
+export const ProductCover = ({ product, small = false }: ProductCoverProps) => {
   return (
     <div
       className={`product-art ${product.cover} ${small ? "small" : ""}`}
@@ -48,5 +48,5 @@ export function ProductCover({ product, small = false }: ProductCoverProps) {
         </div>
       )}
     </div>
-  );
+  )
 }

@@ -1,9 +1,9 @@
-import "@testing-library/jest-dom/vitest";
+import "@testing-library/jest-dom/vitest"
 
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},
-});
+})
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,
@@ -17,4 +17,4 @@ Object.defineProperty(window, "matchMedia", {
     removeEventListener: () => {},
     dispatchEvent: () => {},
   }),
-});
+})
