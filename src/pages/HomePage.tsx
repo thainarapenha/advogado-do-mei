@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { About } from "@/components/landing/About"
 import { Benefits } from "@/components/landing/Benefits"
@@ -16,31 +16,60 @@ import { Header } from "@/components/layout/Header"
 import { CartDrawer } from "@/components/shop/CartDrawer"
 import { ProductDetailsDialog } from "@/components/dialogs/ProductDetailsDialog"
 import { useCart } from "@/hooks/useCart"
+import { getCurrentCustomer } from "@/services/customerService"
+import { getToken, removeToken } from "@/services/authStorage"
+import { logout } from "@/services/authService"
+import type { Customer } from "@/services/authService"
 import type { Product } from "@/lib/shop"
 
-export function HomePage() {
+export const HomePage = () => {
   const cart = useCart()
+
   const [cartOpen, setCartOpen] = useState(false)
   const [checkout, setCheckout] = useState(false)
   const [auth, setAuth] = useState<"login" | "register" | null>(null)
   const [details, setDetails] = useState<Product | null>(null)
   const [info, setInfo] = useState<string | null>(null)
+  const [customer, setCustomer] = useState<Customer | null>(null)
 
-  function addToCart(product: Product) {
+  useEffect(() => {
+    if (!getToken()) return
+
+    getCurrentCustomer()
+      .then(setCustomer)
+      .catch(() => {
+        removeToken()
+        setCustomer(null)
+      })
+  }, [])
+
+  const addToCart = (product: Product) => {
     cart.add(product)
     setDetails(null)
     setCheckout(false)
     setCartOpen(true)
   }
 
-  function openCart() {
+  const openCart = () => {
     setCheckout(false)
     setCartOpen(true)
   }
 
+  const handleLogout = () => {
+    logout()
+    setCustomer(null)
+  }
+
   return (
     <>
-      <Header cartCount={cart.count} onAuth={setAuth} onCart={openCart} />
+      <Header
+        cartCount={cart.count}
+        onAuth={setAuth}
+        onCart={openCart}
+        customer={customer}
+        onLogout={handleLogout}
+      />
+
       <main>
         <Hero />
         <Solutions />
@@ -52,7 +81,9 @@ export function HomePage() {
         <About />
         <Contact onInfo={setInfo} />
       </main>
+
       <Footer onInfo={setInfo} />
+
       <CartDrawer
         open={cartOpen}
         checkout={checkout}
@@ -63,16 +94,20 @@ export function HomePage() {
         onCheckout={setCheckout}
         onQuantityChange={cart.updateQuantity}
       />
+
       <ProductDetailsDialog
         product={details}
         onClose={() => setDetails(null)}
         onAdd={addToCart}
       />
+
       <AuthDialog
         mode={auth}
         onClose={() => setAuth(null)}
         onSwitch={setAuth}
+        onAuthenticated={setCustomer}
       />
+
       <InfoDialog topic={info} onClose={() => setInfo(null)} />
     </>
   )
