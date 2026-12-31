@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Menu, ShoppingBag, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { User, LogOut, Menu, Package, ShoppingBag, X } from "lucide-react"
 
 import { Wordmark } from "@/components/layout/Wordmark"
 import type { Customer } from "@/services/authService"
@@ -8,6 +8,7 @@ type HeaderProps = {
   cartCount: number
   onAuth: (mode: "login" | "register") => void
   onCart: () => void
+  onOrders: () => void
   customer: Customer | null
   onLogout: () => void
 }
@@ -24,10 +25,22 @@ export const Header = ({
   cartCount,
   onAuth,
   onCart,
+  onOrders,
   customer,
   onLogout,
 }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false)
+    }
+
+    document.addEventListener("keydown", closeOnEscape)
+    return () => document.removeEventListener("keydown", closeOnEscape)
+  }, [menuOpen])
 
   const navigation = links.map(([href, label]) => (
     <a href={href} onClick={() => setMenuOpen(false)} key={href}>
@@ -49,9 +62,27 @@ export const Header = ({
         <div className="header-actions">
           {customer ? (
             <>
-              <span>{customer.name}</span>
-              <button className="login-button" onClick={onLogout}>
-                Sair
+              <div className="header-action-link inline-flex items-center gap-2">
+                <User size={17} />
+                <span>Olá, {customer.name}!</span>
+              </div>
+
+              <button
+                type="button"
+                className="header-action-link inline-flex items-center gap-2"
+                onClick={onOrders}
+              >
+                <Package size={17} />
+                <span>Meus pedidos</span>
+              </button>
+
+              <button
+                type="button"
+                className="login-button header-logout inline-flex items-center gap-2"
+                onClick={onLogout}
+              >
+                <LogOut size={17} />
+                <span>Sair</span>
               </button>
             </>
           ) : (
@@ -88,9 +119,97 @@ export const Header = ({
       </div>
 
       {menuOpen && (
-        <nav className="mobile-nav" aria-label="Navegação móvel">
-          {navigation}
-        </nav>
+        <div
+          className="mobile-menu-backdrop"
+          role="presentation"
+          onClick={() => setMenuOpen(false)}
+        >
+          <nav
+            className="mobile-nav mobile-nav-drawer"
+            aria-label="Navegação móvel"
+            aria-modal="true"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mobile-nav-header">
+              <span>Menu</span>
+              <button
+                type="button"
+                aria-label="Fechar menu"
+                onClick={() => setMenuOpen(false)}
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            {customer && (
+              <div className="mobile-menu-greeting py-2">
+                Olá, {customer.name}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="mobile-menu-item"
+              onClick={() => {
+                onOrders()
+                setMenuOpen(false)
+              }}
+            >
+              <Package size={18} />
+              Meus pedidos
+            </button>
+
+            <button
+              type="button"
+              className="mobile-menu-item"
+              onClick={() => {
+                onCart()
+                setMenuOpen(false)
+              }}
+            >
+              <ShoppingBag size={18} />
+              Carrinho 
+            </button>
+
+            {customer ? (
+              <button
+                type="button"
+                className="mobile-menu-item mobile-menu-logout"
+                onClick={() => {
+                  onLogout()
+                  setMenuOpen(false)
+                }}
+              >
+                <LogOut size={18} />
+                Sair
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="mobile-menu-item"
+                  onClick={() => {
+                    onAuth("login")
+                    setMenuOpen(false)
+                  }}
+                >
+                  Login
+                </button>
+
+                <button
+                  type="button"
+                  className="mobile-menu-item"
+                  onClick={() => {
+                    onAuth("register")
+                    setMenuOpen(false)
+                  }}
+                >
+                  Cadastro
+                </button>
+              </>
+            )}
+          </nav>
+        </div>
       )}
     </header>
   )

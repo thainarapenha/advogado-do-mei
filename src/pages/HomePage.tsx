@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 
 import { About } from "@/components/landing/About"
 import { Consulting } from "@/components/landing/Consulting"
@@ -56,6 +57,7 @@ const loadCheckoutSession = (): CheckoutSession | null => {
 
 export const HomePage = ({ cart }: HomePageProps) => {
   const catalog = useProducts()
+  const navigate = useNavigate()
 
   const [cartOpen, setCartOpen] = useState(false)
   const [auth, setAuth] = useState<"login" | "register" | null>(null)
@@ -71,6 +73,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
 
   const checkoutInProgress = useRef(false)
   const pendingCheckout = useRef(false)
+  const pendingOrders = useRef(false)
 
   useEffect(() => {
     if (checkoutSession) {
@@ -191,6 +194,11 @@ export const HomePage = ({ cart }: HomePageProps) => {
       pendingCheckout.current = false
       void startCheckout()
     }
+
+    if (pendingOrders.current) {
+      pendingOrders.current = false
+      navigate("/pedidos")
+    }
   }
 
   const handleStartNewOrder = () => {
@@ -204,6 +212,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
     logout()
     setCustomer(null)
     pendingCheckout.current = false
+    pendingOrders.current = false
     handleStartNewOrder()
   }
 
@@ -213,6 +222,14 @@ export const HomePage = ({ cart }: HomePageProps) => {
         cartCount={cart.count}
         onAuth={setAuth}
         onCart={openCart}
+        onOrders={() => {
+          if (customer) {
+            navigate("/pedidos")
+            return
+          }
+          pendingOrders.current = true
+          setAuth("login")
+        }}
         customer={customer}
         onLogout={handleLogout}
       />
@@ -274,6 +291,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
         onClose={() => {
           setAuth(null)
           pendingCheckout.current = false
+          pendingOrders.current = false
         }}
         onSwitch={setAuth}
         onAuthenticated={handleAuthenticated}
