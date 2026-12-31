@@ -48,19 +48,14 @@ const loadCart = (customerId: number | null): StoredCart => {
 }
 
 export const useCart = (customerId: number | null = null) => {
-  const [cart, setCart] = useState<StoredCart>(() =>
-    loadCart(customerId),
-  )
+  const [cart, setCart] = useState<StoredCart>(() => loadCart(customerId))
 
   useEffect(() => {
     setCart(loadCart(customerId))
   }, [customerId])
 
   useEffect(() => {
-    localStorage.setItem(
-      getCartStorageKey(customerId),
-      JSON.stringify(cart),
-    )
+    localStorage.setItem(getCartStorageKey(customerId), JSON.stringify(cart))
   }, [cart, customerId])
 
   const count = cart.items.length

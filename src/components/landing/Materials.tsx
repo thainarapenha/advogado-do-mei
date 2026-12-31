@@ -25,9 +25,7 @@ export const Materials = ({
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [currentPage, setCurrentPage] = useState(1)
 
-  const individualProducts = products.filter(
-    (product) => product.id !== 6,
-  )
+  const individualProducts = products.filter((product) => product.id !== 6)
 
   const categories = useMemo(
     () =>
@@ -43,13 +41,10 @@ export const Materials = ({
 
   const filteredProducts = individualProducts.filter(
     (product) =>
-      selectedCategory === "all" ||
-      product.category === selectedCategory,
+      selectedCategory === "all" || product.category === selectedCategory,
   )
 
-  const totalPages = Math.ceil(
-    filteredProducts.length / ITEMS_PER_PAGE,
-  )
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
 
   const paginatedProducts = filteredProducts.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
