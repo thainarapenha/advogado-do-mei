@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react"
 
-import office from "@/assets/jpg/office.jpg"
+import office from "@/assets/webp/office.webp"
 
 type ConsultingProps = { onInfo: (topic: string) => void }
 
@@ -20,20 +20,22 @@ export const Consulting = ({ onInfo }: ConsultingProps) => {
       <div className="editorial-copy">
         <span className="eyebrow">CONSULTORIA JURÍDICA</span>
         <h2>
-          Segurança jurídica para as  
+          Segurança jurídica para as
           <br />
           decisões do seu <em>negócio</em>
         </h2>
         <p>
-          Cada negócio possui desafios próprios. Por isso, oferecemos orientação 
-          jurídica direcionada à realidade do microempreendedor, ajudando a 
-          esclarecer dúvidas, compreender obrigações e identificar soluções adequadas.
+          Cada negócio possui desafios próprios. Por isso, oferecemos orientação
+          jurídica direcionada à realidade do microempreendedor, ajudando a
+          esclarecer dúvidas, compreender obrigações e identificar soluções
+          adequadas.
         </p>
         <div className="service-detail">
           <h3>Consultoria jurídica individual</h3>
           <p>
-            Atendimento personalizado para analisar sua situação, esclarecer questões 
-            jurídicas e orientar seus próximos passos com responsabilidade e clareza.
+            Atendimento personalizado para analisar sua situação, esclarecer
+            questões jurídicas e orientar seus próximos passos com
+            responsabilidade e clareza.
           </p>
           <div>
             <span>Atendimento on-line</span>

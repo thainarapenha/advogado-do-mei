@@ -13,6 +13,7 @@ import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { CartDrawer } from "@/components/shop/CartDrawer"
 import { ProductDetailsDialog } from "@/components/dialogs/ProductDetailsDialog"
+import { Reveal } from "@/components/ui/Reveal"
 import { useCart } from "@/hooks/useCart"
 import { useProducts } from "@/hooks/useProducts"
 import { notifyCartAdd, notifyCartRemoved } from "@/lib/cartNotifications"
@@ -139,10 +140,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
           payment: null,
         }
 
-        sessionStorage.setItem(
-          CHECKOUT_STORAGE_KEY,
-          JSON.stringify(newSession),
-        )
+        sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(newSession))
 
         setCheckoutSession(newSession)
       }
@@ -156,10 +154,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
         payment,
       }
 
-      sessionStorage.setItem(
-        CHECKOUT_STORAGE_KEY,
-        JSON.stringify(newSession),
-      )
+      sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(newSession))
 
       setCheckoutSession(newSession)
       setCheckoutPhase("idle")
@@ -224,18 +219,30 @@ export const HomePage = ({ cart }: HomePageProps) => {
 
       <main>
         <Hero />
-        <Solutions />
-        <Materials
-          products={catalog.products}
-          loading={catalog.loading}
-          error={catalog.error}
-          onAdd={addToCart}
-          onDetails={setDetails}
-        />
-        <Consulting onInfo={setInfo} />
-        <Support onInfo={setInfo} />
-        <Offer products={catalog.products} onAdd={addToCart} />
-        <About />
+        <Reveal>
+          <Solutions />
+        </Reveal>
+        <Reveal delay="short">
+          <Materials
+            products={catalog.products}
+            loading={catalog.loading}
+            error={catalog.error}
+            onAdd={addToCart}
+            onDetails={setDetails}
+          />
+        </Reveal>
+        <Reveal delay="medium">
+          <Consulting onInfo={setInfo} />
+        </Reveal>
+        <Reveal>
+          <Support onInfo={setInfo} />
+        </Reveal>
+        <Reveal delay="short">
+          <Offer products={catalog.products} onAdd={addToCart} />
+        </Reveal>
+        <Reveal delay="medium">
+          <About />
+        </Reveal>
       </main>
 
       <Footer onInfo={setInfo} />

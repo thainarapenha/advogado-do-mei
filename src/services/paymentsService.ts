@@ -17,7 +17,9 @@ interface CreatePixPaymentResponse {
   payment: PixPayment
 }
 
-export const createPixPayment = async (orderId: number): Promise<PixPayment> => {
+export const createPixPayment = async (
+  orderId: number,
+): Promise<PixPayment> => {
   const response = await api<CreatePixPaymentResponse>(
     `/orders/${orderId}/payments/pix`,
     { method: "POST" },

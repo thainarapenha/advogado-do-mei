@@ -17,9 +17,7 @@ export const Materials = ({
   onAdd,
   onDetails,
 }: MaterialsProps) => {
-  const individualProducts = products.filter(
-    (product) => product.id !== 6,
-  )
+  const individualProducts = products.filter((product) => product.id !== 6)
 
   return (
     <section id="materiais" className="materials light-section">

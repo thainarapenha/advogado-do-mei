@@ -1,6 +1,6 @@
 import { ArrowRight, MessageCircle } from "lucide-react"
 
-import suport from "@/assets/jpg/atendimento.jpg"
+import suport from "@/assets/webp/atendimento.webp"
 
 type SupportProps = { onInfo: (topic: string) => void }
 

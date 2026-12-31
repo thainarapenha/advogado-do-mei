@@ -64,15 +64,12 @@ export const CartDrawer = ({
     }
   }
 
-  const isLoading =
-    phase === "creating-order" || phase === "creating-pix"
+  const isLoading = phase === "creating-order" || phase === "creating-pix"
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="cart-panel">
-        <SheetTitle>
-          {payment ? "Pagamento PIX" : "Seu carrinho"}
-        </SheetTitle>
+        <SheetTitle>{payment ? "Pagamento PIX" : "Seu carrinho"}</SheetTitle>
 
         <SheetDescription>
           {payment
@@ -91,14 +88,10 @@ export const CartDrawer = ({
             </div>
 
             <div className="border-t border-[#B8C8DA] py-6">
-              <p className="text-xs text-white">
-                Status do pagamento
-              </p>
+              <p className="text-xs text-white">Status do pagamento</p>
 
               <p className="mt-1 text-sm font-semibold text-white">
-                {payment.status === "pending"
-                  ? "Pendente"
-                  : payment.status}
+                {payment.status === "pending" ? "Pendente" : payment.status}
               </p>
 
               <p className="mt-4 text-xs font-semibold text-white">
@@ -113,7 +106,7 @@ export const CartDrawer = ({
                 Este código é simulado e não permite realizar um pagamento real.
               </p>
             </div>
-            
+
             <button
               type="button"
               onClick={handleCopyPix}
@@ -132,10 +125,7 @@ export const CartDrawer = ({
           </div>
         ) : isLoading ? (
           <div className="flex min-h-[280px] flex-col items-center justify-center gap-4">
-            <LoaderCircle
-              size={38}
-              className="animate-spin text-[#B58B45]"
-            />
+            <LoaderCircle size={38} className="animate-spin text-[#B58B45]" />
 
             <p className="text-sm font-semibold text-[#172D4B]">
               {phase === "creating-order"
@@ -190,7 +180,8 @@ export const CartDrawer = ({
 
                 {orderId && (
                   <p className="mb-3 text-xs text-[#526B89]">
-                    Pedido #{orderId} criado. Você pode tentar gerar o PIX novamente.
+                    Pedido #{orderId} criado. Você pode tentar gerar o PIX
+                    novamente.
                   </p>
                 )}
 
@@ -216,7 +207,8 @@ export const CartDrawer = ({
                 </button>
 
                 <p className="cart-disclaimer">
-                  Os produtos selecionados permanecem no carrinho durante esta visita.
+                  Os produtos selecionados permanecem no carrinho durante esta
+                  visita.
                 </p>
               </>
             )}

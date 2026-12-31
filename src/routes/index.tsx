@@ -8,10 +8,7 @@ const AppContent = () => {
 
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<HomePage cart={cart} />}
-      />
+      <Route path="/" element={<HomePage cart={cart} />} />
     </Routes>
   )
 }
