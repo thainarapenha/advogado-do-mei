@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { About } from "@/components/landing/About"
 import { Benefits } from "@/components/landing/Benefits"
@@ -21,22 +21,67 @@ import { getCurrentCustomer } from "@/services/customerService"
 import { getToken, removeToken } from "@/services/authStorage"
 import { logout } from "@/services/authService"
 import type { Customer } from "@/services/authService"
+import { createOrder, type Order } from "@/services/ordersService"
+import { createPixPayment, type PixPayment } from "@/services/paymentsService"
 import type { Product } from "@/lib/shop"
 
 type HomePageProps = {
   cart: ReturnType<typeof useCart>
-  onNavigateCheckout: () => void
 }
 
-export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
+type CheckoutSession = {
+  order: Order
+  payment: PixPayment | null
+}
+
+type CheckoutPhase = "idle" | "creating-order" | "creating-pix" | "error"
+
+const CHECKOUT_STORAGE_KEY = "advogado-do-mei-checkout"
+
+const loadCheckoutSession = (): CheckoutSession | null => {
+  try {
+    const stored = sessionStorage.getItem(CHECKOUT_STORAGE_KEY)
+
+    if (!stored) return null
+
+    const parsed = JSON.parse(stored) as CheckoutSession
+
+    if (!parsed.order?.id) return null
+
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export const HomePage = ({ cart }: HomePageProps) => {
   const catalog = useProducts()
 
   const [cartOpen, setCartOpen] = useState(false)
-  const [checkout, setCheckout] = useState(false)
   const [auth, setAuth] = useState<"login" | "register" | null>(null)
   const [details, setDetails] = useState<Product | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [customer, setCustomer] = useState<Customer | null>(null)
+
+  const [checkoutSession, setCheckoutSession] =
+    useState<CheckoutSession | null>(loadCheckoutSession)
+
+  const [checkoutPhase, setCheckoutPhase] = useState<CheckoutPhase>("idle")
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
+
+  const checkoutInProgress = useRef(false)
+  const pendingCheckout = useRef(false)
+
+  useEffect(() => {
+    if (checkoutSession) {
+      sessionStorage.setItem(
+        CHECKOUT_STORAGE_KEY,
+        JSON.stringify(checkoutSession),
+      )
+    } else {
+      sessionStorage.removeItem(CHECKOUT_STORAGE_KEY)
+    }
+  }, [checkoutSession])
 
   useEffect(() => {
     if (!getToken()) return
@@ -64,22 +109,108 @@ export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
   }
 
   const openCart = () => {
-    setCheckout(false)
     setCartOpen(true)
+  }
+
+  const startCheckout = async () => {
+    if (checkoutInProgress.current) return
+
+    const storedSession = loadCheckoutSession()
+    let order = storedSession?.order ?? checkoutSession?.order
+    const existingPayment = storedSession?.payment ?? checkoutSession?.payment
+
+    if (existingPayment) return
+    if (!order && cart.items.length === 0) return
+
+    checkoutInProgress.current = true
+    setCheckoutError(null)
+
+    try {
+      if (!order) {
+        setCheckoutPhase("creating-order")
+
+        order = await createOrder({
+          items: cart.items.map((item) => ({
+            product_id: item.productId,
+          })),
+        })
+
+        const newSession: CheckoutSession = {
+          order,
+          payment: null,
+        }
+
+        sessionStorage.setItem(
+          CHECKOUT_STORAGE_KEY,
+          JSON.stringify(newSession),
+        )
+
+        setCheckoutSession(newSession)
+      }
+
+      setCheckoutPhase("creating-pix")
+
+      const payment = await createPixPayment(order.id)
+
+      const newSession: CheckoutSession = {
+        order,
+        payment,
+      }
+
+      sessionStorage.setItem(
+        CHECKOUT_STORAGE_KEY,
+        JSON.stringify(newSession),
+      )
+
+      setCheckoutSession(newSession)
+      setCheckoutPhase("idle")
+    } catch (error) {
+      const message =
+        error instanceof TypeError
+          ? "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente. Seu pedido foi preservado."
+          : error instanceof Error
+            ? error.message
+            : "Não foi possível gerar o pagamento. Tente novamente."
+
+      setCheckoutError(message)
+      setCheckoutPhase("error")
+    } finally {
+      checkoutInProgress.current = false
+    }
+  }
+
+  const handleContinueCheckout = () => {
+    if (!customer) {
+      pendingCheckout.current = true
+      setAuth("login")
+      return
+    }
+
+    void startCheckout()
+  }
+
+  const handleAuthenticated = (authenticatedCustomer: Customer) => {
+    setCustomer(authenticatedCustomer)
+    setAuth(null)
+
+    if (pendingCheckout.current) {
+      pendingCheckout.current = false
+      void startCheckout()
+    }
+  }
+
+  const handleStartNewOrder = () => {
+    sessionStorage.removeItem(CHECKOUT_STORAGE_KEY)
+    setCheckoutSession(null)
+    setCheckoutError(null)
+    setCheckoutPhase("idle")
   }
 
   const handleLogout = () => {
     logout()
     setCustomer(null)
-  }
-
-  const handleContinueCheckout = () => {
-    if (!customer) {
-      setAuth("login")
-      return
-    }
-
-    onNavigateCheckout()
+    pendingCheckout.current = false
+    handleStartNewOrder()
   }
 
   return (
@@ -120,6 +251,11 @@ export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
         onOpenChange={setCartOpen}
         onRemove={removeFromCart}
         onContinue={handleContinueCheckout}
+        onStartNewOrder={handleStartNewOrder}
+        phase={checkoutPhase}
+        payment={checkoutSession?.payment ?? null}
+        orderId={checkoutSession?.order.id ?? null}
+        error={checkoutError}
       />
 
       <ProductDetailsDialog
@@ -130,9 +266,12 @@ export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
 
       <AuthDialog
         mode={auth}
-        onClose={() => setAuth(null)}
+        onClose={() => {
+          setAuth(null)
+          pendingCheckout.current = false
+        }}
         onSwitch={setAuth}
-        onAuthenticated={setCustomer}
+        onAuthenticated={handleAuthenticated}
       />
 
       <InfoDialog topic={info} onClose={() => setInfo(null)} />

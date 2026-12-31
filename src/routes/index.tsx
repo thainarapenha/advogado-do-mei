@@ -1,28 +1,16 @@
-import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom"
+import { BrowserRouter, Route, Routes } from "react-router-dom"
 
 import { HomePage } from "@/pages/HomePage"
-import { CheckoutPage } from "@/pages/CheckoutPage"
 import { useCart } from "@/hooks/useCart"
 
 const AppContent = () => {
   const cart = useCart()
-  const navigate = useNavigate()
 
   return (
     <Routes>
       <Route
         path="/"
-        element={
-          <HomePage
-            cart={cart}
-            onNavigateCheckout={() => navigate("/checkout")}
-          />
-        }
-      />
-
-      <Route
-        path="/checkout"
-        element={<CheckoutPage cart={cart} />}
+        element={<HomePage cart={cart} />}
       />
     </Routes>
   )
@@ -36,5 +24,4 @@ export const AppRoutes = () => (
 
 export const routes = {
   home: "/",
-  checkout: "/checkout",
 } as const

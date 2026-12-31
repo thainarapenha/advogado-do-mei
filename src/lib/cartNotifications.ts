@@ -1,4 +1,4 @@
-import { toast } from "sonner"
+import { toast } from "react-toastify"
 
 import type { AddItemResult } from "@/lib/shop"
 
