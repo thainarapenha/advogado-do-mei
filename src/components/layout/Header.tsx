@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { User, LogOut, Menu, Package, ShoppingBag, X } from "lucide-react"
-import { useLocation, useNavigate } from "react-router-dom"
 
 import { Wordmark } from "@/components/layout/Wordmark"
 import type { Customer } from "@/services/authService"
@@ -14,14 +13,6 @@ type HeaderProps = {
   onLogout: () => void
 }
 
-const links = [
-  ["#inicio", "Início"],
-  ["#materiais", "Materiais"],
-  ["#consultoria", "Consultoria"],
-  ["#premium", "Premium"],
-  ["#sobre", "Sobre"],
-] as const
-
 export const Header = ({
   cartCount,
   onAuth,
@@ -31,86 +22,25 @@ export const Header = ({
   onLogout,
 }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false)
-  const location = useLocation()
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    if (!menuOpen) return
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false)
-    }
-
-    document.addEventListener("keydown", closeOnEscape)
-    return () => document.removeEventListener("keydown", closeOnEscape)
-  }, [menuOpen])
-
-  const scrollToSection = (hash: string) => {
-    const section = document.getElementById(hash.slice(1))
-    section?.scrollIntoView({ behavior: "smooth", block: "start" })
-  }
-
-  useEffect(() => {
-    if (location.pathname !== "/" || !location.hash) return
-
-    const frame = requestAnimationFrame(() => scrollToSection(location.hash))
-    return () => cancelAnimationFrame(frame)
-  }, [location.hash, location.pathname])
-
-  const navigateToSection = (hash: string) => {
-    setMenuOpen(false)
-
-    if (location.pathname !== "/") {
-      navigate({ pathname: "/", hash })
-      return
-    }
-
-    navigate({ hash })
-    requestAnimationFrame(() => scrollToSection(hash))
-  }
-
-  const navigation = links.map(([href, label]) => (
-    <a
-      href={`/${href}`}
-      onClick={(event) => {
-        event.preventDefault()
-        navigateToSection(href)
-      }}
-      key={href}
-    >
-      {label}
-    </a>
-  ))
 
   return (
     <header className="site-header">
       <div className="header-inner">
-        <a
-          className="wordmark"
-          href="/#inicio"
-          onClick={(event) => {
-            event.preventDefault()
-            navigateToSection("#inicio")
-          }}
-        >
+        <a className="wordmark" href="/#inicio">
           <Wordmark />
         </a>
-
-        <nav className="desktop-nav" aria-label="Navegação principal">
-          {navigation}
-        </nav>
 
         <div className="header-actions">
           {customer ? (
             <>
-              <div className="header-action-link inline-flex items-center gap-2">
+              <div className="header-action-link text-white inline-flex items-center gap-2">
                 <User size={17} />
                 <span>Olá, {customer.name}!</span>
               </div>
 
               <button
                 type="button"
-                className="header-action-link inline-flex items-center gap-2"
+                className="header-action-link text-white inline-flex items-center gap-2"
                 onClick={onOrders}
               >
                 <Package size={17} />
@@ -119,7 +49,7 @@ export const Header = ({
 
               <button
                 type="button"
-                className="login-button header-logout inline-flex items-center gap-2"
+                className="login-button header-logout text-white inline-flex items-center gap-2"
                 onClick={onLogout}
               >
                 <LogOut size={17} />
@@ -128,11 +58,15 @@ export const Header = ({
             </>
           ) : (
             <>
-              <button className="login-button" onClick={() => onAuth("login")}>
+              <button
+                className="login-button text-white"
+                onClick={() => onAuth("login")}
+              >
                 Login
               </button>
               <button
-                className="register-button"
+                type="button"
+                className="register-button text-white"
                 onClick={() => onAuth("register")}
               >
                 Cadastro
@@ -141,7 +75,8 @@ export const Header = ({
           )}
 
           <button
-            className="cart-button"
+            type="button"
+            className="cart-button !text-white"
             aria-label={`Carrinho (${cartCount} itens)`}
             onClick={onCart}
           >
@@ -150,7 +85,8 @@ export const Header = ({
           </button>
 
           <button
-            className="mobile-toggle"
+            type="button"
+            className="mobile-toggle !text-white"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             onClick={() => setMenuOpen((open) => !open)}
           >
@@ -166,8 +102,8 @@ export const Header = ({
           onClick={() => setMenuOpen(false)}
         >
           <nav
-            className="mobile-nav mobile-nav-drawer"
-            aria-label="Navegação móvel"
+            className="mobile-nav mobile-nav-drawer w-[75vw] max-w-none gap-y-4"
+            aria-label="Menu móvel"
             aria-modal="true"
             onClick={(event) => event.stopPropagation()}
           >
@@ -182,17 +118,15 @@ export const Header = ({
               </button>
             </div>
 
-            {navigation}
-
             {customer && (
-              <div className="mobile-menu-greeting py-2">
+              <div className="mobile-menu-greeting text-white py-2">
                 Olá, {customer.name}
               </div>
             )}
 
             <button
               type="button"
-              className="mobile-menu-item"
+              className="flex w-full items-center gap-3 py-3 text-left text-white"
               onClick={() => {
                 onOrders()
                 setMenuOpen(false)
@@ -204,7 +138,7 @@ export const Header = ({
 
             <button
               type="button"
-              className="mobile-menu-item"
+              className="flex w-full items-center gap-3 py-3 text-left text-white"
               onClick={() => {
                 onCart()
                 setMenuOpen(false)
@@ -217,7 +151,7 @@ export const Header = ({
             {customer ? (
               <button
                 type="button"
-                className="mobile-menu-item mobile-menu-logout"
+                className="flex w-full items-center gap-3 py-3 text-left text-white"
                 onClick={() => {
                   onLogout()
                   setMenuOpen(false)
@@ -230,23 +164,25 @@ export const Header = ({
               <>
                 <button
                   type="button"
-                  className="mobile-menu-item"
+                  className="flex w-full items-center gap-3 py-3 text-left text-white"
                   onClick={() => {
                     onAuth("login")
                     setMenuOpen(false)
                   }}
                 >
+                  <User size={18} />
                   Login
                 </button>
 
                 <button
                   type="button"
-                  className="mobile-menu-item"
+                  className="flex w-full items-center gap-3 py-3 text-left text-white"
                   onClick={() => {
                     onAuth("register")
                     setMenuOpen(false)
                   }}
                 >
+                  <User size={18} />
                   Cadastro
                 </button>
               </>
