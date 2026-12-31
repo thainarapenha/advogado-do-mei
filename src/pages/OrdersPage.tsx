@@ -11,19 +11,22 @@ import { OrdersLoadingState } from "@/components/orders/OrdersLoadingState"
 import { OrdersPageHeading } from "@/components/orders/OrdersPageHeading"
 import { CartDrawer } from "@/components/shop/CartDrawer"
 import { useCart } from "@/hooks/useCart"
-import { getCurrentCustomer } from "@/services/customerService"
 import { logout } from "@/services/authService"
 import type { Customer } from "@/services/authService"
-import { getToken, removeToken } from "@/services/authStorage"
 import { getOrders, type Order } from "@/services/ordersService"
 
 type OrdersPageProps = {
   cart: ReturnType<typeof useCart>
+  customer: Customer
+  onCustomerChange: (customer: Customer | null) => void
 }
 
-export const OrdersPage = ({ cart }: OrdersPageProps) => {
+export const OrdersPage = ({
+  cart,
+  customer,
+  onCustomerChange,
+}: OrdersPageProps) => {
   const navigate = useNavigate()
-  const [customer, setCustomer] = useState<Customer | null>(null)
   const [auth, setAuth] = useState<"login" | "register" | null>(null)
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -32,8 +35,6 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
   const [cartOpen, setCartOpen] = useState(false)
 
   const loadOrders = useCallback(() => {
-    if (!customer) return Promise.resolve()
-
     setLoading(true)
     setError(null)
 
@@ -47,31 +48,11 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
         )
       })
       .finally(() => setLoading(false))
-  }, [customer])
-
-  useEffect(() => {
-    if (!getToken()) {
-      setLoading(false)
-      setAuth("login")
-      return
-    }
-
-    getCurrentCustomer()
-      .then(setCustomer)
-      .catch(() => {
-        removeToken()
-        setLoading(false)
-        setAuth("login")
-      })
   }, [])
 
   useEffect(() => {
-    if (customer) void loadOrders()
-  }, [customer, loadOrders])
-
-  const openOrders = () => {
-    if (!customer) setAuth("login")
-  }
+    void loadOrders()
+  }, [loadOrders])
 
   const totalItems = orders.reduce(
     (total, order) =>
@@ -81,9 +62,10 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
 
   const handleLogout = () => {
     logout()
-    setCustomer(null)
+    cart.clear()
     setOrders([])
-    setAuth(null)
+    onCustomerChange(null)
+    navigate("/", { replace: true })
   }
 
   return (
@@ -92,7 +74,7 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
         cartCount={cart.count}
         onAuth={setAuth}
         onCart={() => setCartOpen(true)}
-        onOrders={openOrders}
+        onOrders={() => navigate("/pedidos")}
         customer={customer}
         onLogout={handleLogout}
       />
@@ -111,43 +93,23 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
           <OrdersPageHeading
             orderCount={orders.length}
             itemCount={totalItems}
-            showSummary={Boolean(customer && !loading && orders.length > 0)}
+            showSummary={!loading && orders.length > 0}
           />
 
-          {!customer && !loading && (
-            <section className="rounded-xl border border-[#B8C8DA] bg-white p-8 text-center shadow-sm">
-              <ShoppingBag className="mx-auto mb-4 text-[#24466F]" size={40} />
-              <h2 className="text-xl font-semibold">
-                Entre para consultar seus pedidos
-              </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#526B89]">
-                O histórico é privado e só pode ser acessado pela conta que
-                realizou os pedidos.
-              </p>
-              <button
-                type="button"
-                className="mt-6 rounded-sm bg-[#B58B45] px-5 py-3 text-[10px] font-bold tracking-wide text-white"
-                onClick={() => setAuth("login")}
-              >
-                ENTRAR NA MINHA CONTA
-              </button>
-            </section>
-          )}
+          {loading && <OrdersLoadingState />}
 
-          {customer && loading && <OrdersLoadingState />}
-
-          {customer && !loading && error && (
+          {!loading && error && (
             <OrdersErrorState
               message={error}
               onRetry={() => void loadOrders()}
             />
           )}
 
-          {customer && !loading && !error && orders.length === 0 && (
+          {!loading && !error && orders.length === 0 && (
             <OrdersEmptyState onExplore={() => navigate("/")} />
           )}
 
-          {customer && !loading && !error && orders.length > 0 && (
+          {!loading && !error && orders.length > 0 && (
             <div className="grid gap-4">
               {orders.map((order) => (
                 <OrderCard
@@ -187,7 +149,7 @@ export const OrdersPage = ({ cart }: OrdersPageProps) => {
         onClose={() => setAuth(null)}
         onSwitch={setAuth}
         onAuthenticated={(authenticatedCustomer) => {
-          setCustomer(authenticatedCustomer)
+          onCustomerChange(authenticatedCustomer)
           setAuth(null)
         }}
       />

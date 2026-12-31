@@ -18,8 +18,6 @@ import { Reveal } from "@/components/ui/Reveal"
 import { useCart } from "@/hooks/useCart"
 import { useProducts } from "@/hooks/useProducts"
 import { notifyCartAdd, notifyCartRemoved } from "@/lib/cartNotifications"
-import { getCurrentCustomer } from "@/services/customerService"
-import { getToken, removeToken } from "@/services/authStorage"
 import { logout } from "@/services/authService"
 import type { Customer } from "@/services/authService"
 import { createOrder, type Order } from "@/services/ordersService"
@@ -28,6 +26,8 @@ import type { Product } from "@/lib/shop"
 
 type HomePageProps = {
   cart: ReturnType<typeof useCart>
+  customer: Customer | null
+  onCustomerChange: (customer: Customer | null) => void
 }
 
 type CheckoutSession = {
@@ -55,7 +55,11 @@ const loadCheckoutSession = (): CheckoutSession | null => {
   }
 }
 
-export const HomePage = ({ cart }: HomePageProps) => {
+export const HomePage = ({
+  cart,
+  customer,
+  onCustomerChange,
+}: HomePageProps) => {
   const catalog = useProducts()
   const navigate = useNavigate()
 
@@ -63,7 +67,6 @@ export const HomePage = ({ cart }: HomePageProps) => {
   const [auth, setAuth] = useState<"login" | "register" | null>(null)
   const [details, setDetails] = useState<Product | null>(null)
   const [info, setInfo] = useState<string | null>(null)
-  const [customer, setCustomer] = useState<Customer | null>(null)
 
   const [checkoutSession, setCheckoutSession] =
     useState<CheckoutSession | null>(loadCheckoutSession)
@@ -85,17 +88,6 @@ export const HomePage = ({ cart }: HomePageProps) => {
       sessionStorage.removeItem(CHECKOUT_STORAGE_KEY)
     }
   }, [checkoutSession])
-
-  useEffect(() => {
-    if (!getToken()) return
-
-    getCurrentCustomer()
-      .then(setCustomer)
-      .catch(() => {
-        removeToken()
-        setCustomer(null)
-      })
-  }, [])
 
   const addToCart = (product: Product) => {
     const result = cart.add(product)
@@ -187,7 +179,7 @@ export const HomePage = ({ cart }: HomePageProps) => {
   }
 
   const handleAuthenticated = (authenticatedCustomer: Customer) => {
-    setCustomer(authenticatedCustomer)
+    onCustomerChange(authenticatedCustomer)
     setAuth(null)
 
     if (pendingCheckout.current) {
@@ -210,10 +202,14 @@ export const HomePage = ({ cart }: HomePageProps) => {
 
   const handleLogout = () => {
     logout()
-    setCustomer(null)
+    onCustomerChange(null)
+    cart.clear()
+
     pendingCheckout.current = false
     pendingOrders.current = false
+
     handleStartNewOrder()
+    navigate("/")
   }
 
   return (

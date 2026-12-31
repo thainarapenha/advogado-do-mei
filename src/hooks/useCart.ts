@@ -15,13 +15,21 @@ type StoredCart = {
   productsById: Record<number, Product>
 }
 
-const loadCart = (): StoredCart => {
-  try {
-    const stored = localStorage.getItem(CART_STORAGE_KEY)
+const emptyCart = (): StoredCart => ({
+  items: [],
+  productsById: {},
+})
 
-    if (!stored) {
-      return { items: [], productsById: {} }
-    }
+const getCartStorageKey = (customerId: number | null) =>
+  customerId === null
+    ? `${CART_STORAGE_KEY}-guest`
+    : `${CART_STORAGE_KEY}-${customerId}`
+
+const loadCart = (customerId: number | null): StoredCart => {
+  try {
+    const stored = localStorage.getItem(getCartStorageKey(customerId))
+
+    if (!stored) return emptyCart()
 
     const parsed = JSON.parse(stored) as StoredCart
 
@@ -30,73 +38,73 @@ const loadCart = (): StoredCart => {
       typeof parsed.productsById !== "object" ||
       parsed.productsById === null
     ) {
-      return { items: [], productsById: {} }
+      return emptyCart()
     }
 
     return parsed
   } catch {
-    return { items: [], productsById: {} }
+    return emptyCart()
   }
 }
 
-export const useCart = () => {
-  const [initialCart] = useState<StoredCart>(loadCart)
-
-  const [items, setItems] = useState<CartItem[]>(initialCart.items)
-  const [productsById, setProductsById] = useState<Record<number, Product>>(
-    initialCart.productsById,
-  )
-
-  const count = items.length
-
-  const total = useMemo(
-    () => cartTotal(items, productsById),
-    [items, productsById],
+export const useCart = (customerId: number | null = null) => {
+  const [cart, setCart] = useState<StoredCart>(() =>
+    loadCart(customerId),
   )
 
   useEffect(() => {
-    const storedCart: StoredCart = {
-      items,
-      productsById,
-    }
+    setCart(loadCart(customerId))
+  }, [customerId])
 
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(storedCart))
-  }, [items, productsById])
+  useEffect(() => {
+    localStorage.setItem(
+      getCartStorageKey(customerId),
+      JSON.stringify(cart),
+    )
+  }, [cart, customerId])
+
+  const count = cart.items.length
+
+  const total = useMemo(
+    () => cartTotal(cart.items, cart.productsById),
+    [cart.items, cart.productsById],
+  )
 
   const add = (product: Product) => {
-    const result = addItem(items, product)
+    const result = addItem(cart.items, product)
 
-    if (result.error) {
-      return result
-    }
+    if (result.error) return result
 
-    setItems(result.items)
-    setProductsById((current) => ({
-      ...current,
-      [product.id]: product,
+    setCart((current) => ({
+      items: result.items,
+      productsById: {
+        ...current.productsById,
+        [product.id]: product,
+      },
     }))
 
     return result
   }
 
   const remove = (productId: number) => {
-    setItems((current) => removeItem(current, productId))
+    setCart((current) => {
+      const productsById = { ...current.productsById }
+      delete productsById[productId]
 
-    setProductsById((current) => {
-      const updated = { ...current }
-      delete updated[productId]
-      return updated
+      return {
+        items: removeItem(current.items, productId),
+        productsById,
+      }
     })
   }
 
   const clear = () => {
-    setItems([])
-    setProductsById({})
+    setCart(emptyCart())
   }
 
   return {
-    items,
-    productsById,
+    items: cart.items,
+    productsById: cart.productsById,
     count,
     total,
     add,
