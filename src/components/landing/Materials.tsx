@@ -17,6 +17,8 @@ export const Materials = ({
   onAdd,
   onDetails,
 }: MaterialsProps) => {
+  const individualProducts = products.filter((product) => product.id !== 6)
+
   return (
     <section id="materiais" className="materials light-section">
       <div className="section-wrap">
@@ -40,13 +42,13 @@ export const Materials = ({
           </p>
         )}
 
-        {!loading && !error && products.length === 0 && (
+        {!loading && !error && individualProducts.length === 0 && (
           <p>Nenhum material disponível no momento.</p>
         )}
 
-        {!loading && !error && products.length > 0 && (
+        {!loading && !error && individualProducts.length > 0 && (
           <div className="products-grid">
-            {products.map((product) => (
+            {individualProducts.map((product) => (
               <ProductCard
                 product={product}
                 onAdd={onAdd}

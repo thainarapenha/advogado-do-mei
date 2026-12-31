@@ -14,15 +14,15 @@ export const CartItem = ({ product, onRemove }: CartItemProps) => {
       <ProductCover product={product} small />
 
       <div>
-        <h3>{product.name}</h3>
-        <p>{currency(product.price)}</p>
+        <h3 className="text-sm">{product.name}</h3>
+        <p className="text-xs">{currency(product.price)}</p>
 
         <button
-          className="remove-item"
+          className="remove-item inline-flex items-center gap-1 text-xs"
           aria-label={`Remover ${product.name} do carrinho`}
           onClick={() => onRemove(product.id)}
         >
-          <Trash2 size={14} />
+          <Trash2 size={12} />
           Remover
         </button>
       </div>

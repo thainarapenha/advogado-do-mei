@@ -14,6 +14,12 @@ export interface OrderItem {
   subtotal: string
 }
 
+export interface OrderPayment {
+  status?: string | null
+  payment_method?: string | null
+  method?: string | null
+}
+
 export interface Order {
   id: number
   customer_id: number
@@ -22,6 +28,9 @@ export interface Order {
   created_at: string
   updated_at: string
   items: OrderItem[]
+  payment_status?: string | null
+  payment_method?: string | null
+  payment?: OrderPayment | null
 }
 
 export const createOrder = (data: CreateOrderData) => {

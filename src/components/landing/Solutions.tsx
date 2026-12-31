@@ -5,18 +5,18 @@ import { SectionHeading } from "@/components/landing/SectionHeading"
 const solutions = [
   [
     BookOpen,
-    "Materiais jurídicos práticos",
-    "Conteúdos claros e aplicáveis para transformar conhecimento em ação.",
+    "Materiais jurídicos",
+    "Documentos e conteúdos práticos para ajudar o microempreendedor a compreender e cumprir suas obrigações legais.",
   ],
   [
     FileSpreadsheet,
-    "Organização e produtividade",
-    "Ferramentas para simplificar processos e ganhar tempo no dia a dia.",
+    "Conhecimento e orientação",
+    "Informações claras sobre direitos, deveres e questões jurídicas presentes na rotina de quem empreende.",
   ],
   [
     MessageCircle,
-    "Consultoria especializada",
-    "Orientação profissional para encontrar caminhos com mais segurança.",
+    "Segurança para empreender",
+    "Orientações e recursos para apoiar decisões mais conscientes e uma gestão alinhada às exigências legais.",
   ],
 ] as const
 
@@ -24,8 +24,8 @@ export const Solutions = () => {
   return (
     <section id="solucoes" className="solutions section-wrap">
       <SectionHeading
-        eyebrow="SIMPLES, PRÁTICO E ESTRATÉGICO"
-        title="Soluções para a sua rotina."
+        eyebrow="SIMPLES, PRÁTICO E JURÍDICO"
+        title="Soluções para o dia a dia do MEI."
       />
       <div className="solutions-grid">
         {solutions.map(([Icon, title, text], index) => (

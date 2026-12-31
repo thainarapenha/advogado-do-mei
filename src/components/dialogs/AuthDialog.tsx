@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { ArrowRight } from "lucide-react"
+import { toast } from "react-toastify"
 
 import {
   Dialog,
@@ -25,16 +26,16 @@ export const AuthDialog = ({
   onAuthenticated,
 }: AuthDialogProps) => {
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+  const [credentialsInvalid, setCredentialsInvalid] = useState(false)
 
   const switchMode = (nextMode: "login" | "register") => {
-    setError("")
+    setCredentialsInvalid(false)
     onSwitch(nextMode)
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setError("")
+    setCredentialsInvalid(false)
     setLoading(true)
 
     const formData = new FormData(event.currentTarget)
@@ -54,16 +55,21 @@ export const AuthDialog = ({
 
       onAuthenticated(customer)
       onClose()
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível realizar a autenticação.",
-      )
+    } catch {
+      if (mode === "login") {
+        setCredentialsInvalid(true)
+        toast.error("E-mail ou senha incorreto.")
+      } else {
+        toast.error("Não foi possível realizar o cadastro.")
+      }
     } finally {
       setLoading(false)
     }
   }
+
+  const invalidFieldClass = credentialsInvalid
+    ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500"
+    : ""
 
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
@@ -101,6 +107,9 @@ export const AuthDialog = ({
               type="email"
               autoComplete="email"
               placeholder="seu@email.com"
+              aria-invalid={credentialsInvalid}
+              onChange={() => setCredentialsInvalid(false)}
+              className={invalidFieldClass}
             />
           </label>
 
@@ -115,14 +124,11 @@ export const AuthDialog = ({
                 mode === "register" ? "new-password" : "current-password"
               }
               placeholder="Mínimo de 8 caracteres"
+              aria-invalid={credentialsInvalid}
+              onChange={() => setCredentialsInvalid(false)}
+              className={invalidFieldClass}
             />
           </label>
-
-          {error && (
-            <p role="alert" className="integration-notice">
-              {error}
-            </p>
-          )}
 
           <button className="gold-button" type="submit" disabled={loading}>
             {loading

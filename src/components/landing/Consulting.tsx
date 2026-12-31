@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react"
 
-import office from "@/assets/jpg/office.jpg"
+import office from "@/assets/webp/office.webp"
 
 type ConsultingProps = { onInfo: (topic: string) => void }
 
@@ -20,31 +20,33 @@ export const Consulting = ({ onInfo }: ConsultingProps) => {
       <div className="editorial-copy">
         <span className="eyebrow">CONSULTORIA JURÍDICA</span>
         <h2>
-          Orientação especializada
+          Segurança jurídica para as
           <br />
-          para decisões <em>mais seguras.</em>
+          decisões do seu <em>negócio</em>
         </h2>
         <p>
-          Conte com atendimento profissional e direcionado para compreender suas
-          necessidades, esclarecer dúvidas e encontrar caminhos jurídicos
-          adequados ao seu contexto.
+          Cada negócio possui desafios próprios. Por isso, oferecemos orientação
+          jurídica direcionada à realidade do microempreendedor, ajudando a
+          esclarecer dúvidas, compreender obrigações e identificar soluções
+          adequadas.
         </p>
         <div className="service-detail">
           <h3>Consultoria jurídica individual</h3>
           <p>
-            Uma conversa focada nas suas necessidades, com análise do contexto e
-            direcionamento profissional.
+            Atendimento personalizado para analisar sua situação, esclarecer
+            questões jurídicas e orientar seus próximos passos com
+            responsabilidade e clareza.
           </p>
           <div>
             <span>Atendimento on-line</span>
-            <span>Valor sob orçamento</span>
+            <span>Valor sob consulta</span>
           </div>
         </div>
         <button
           className="gold-button"
           onClick={() => onInfo("Consultoria jurídica")}
         >
-          CONTRATAR CONSULTORIA <ArrowRight size={15} />
+          SOLICITAR CONSULTORIA <ArrowRight size={15} />
         </button>
       </div>
     </section>

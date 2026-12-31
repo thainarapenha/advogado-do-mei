@@ -15,7 +15,7 @@ export const ProductCard = ({
   onDetails,
 }: ProductCardProps) => {
   return (
-    <article className="product-card">
+    <article className="product-card product-card-animated">
       <ProductCover product={product} />
       <div className="product-body">
         <span className="product-category">{product.category}</span>
