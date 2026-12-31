@@ -3,32 +3,60 @@ import { useMemo, useState } from "react"
 import {
   addItem,
   cartTotal,
-  setQuantity,
+  removeItem,
   type CartItem,
   type Product,
 } from "@/lib/shop"
 
 export const useCart = () => {
   const [items, setItems] = useState<CartItem[]>([])
+  const [productsById, setProductsById] = useState<Record<number, Product>>({})
 
-  const count = useMemo(
-    () => items.reduce((total, item) => total + item.quantity, 0),
-    [items],
+  const count = items.length
+
+  const total = useMemo(
+    () => cartTotal(items, productsById),
+    [items, productsById],
   )
 
-  function add(product: Product) {
-    setItems((current) => addItem(current, product.id))
+  const add = (product: Product) => {
+    const result = addItem(items, product)
+
+    if (result.error) {
+      return result
+    }
+
+    setItems(result.items)
+    setProductsById((current) => ({
+      ...current,
+      [product.id]: product,
+    }))
+
+    return result
   }
 
-  function updateQuantity(id: string, quantity: number) {
-    setItems((current) => setQuantity(current, id, quantity))
+  const remove = (productId: number) => {
+    setItems((current) => removeItem(current, productId))
+
+    setProductsById((current) => {
+      const updated = { ...current }
+      delete updated[productId]
+      return updated
+    })
+  }
+
+  const clear = () => {
+    setItems([])
+    setProductsById({})
   }
 
   return {
     items,
+    productsById,
     count,
-    total: cartTotal(items),
+    total,
     add,
-    updateQuantity,
+    remove,
+    clear,
   }
 }

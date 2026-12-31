@@ -17,13 +17,13 @@ export const ProductCover = ({ product, small = false }: ProductCoverProps) => {
         <span className="cover-brand">ADVOGADO DO MEI</span>
         <Scale size={29} />
         <strong>
-          {product.id === "guia" ? (
+          {product.id === 1 ? (
             <>
               Guia de
               <br />
               prática jurídica
             </>
-          ) : product.id === "planilha" ? (
+          ) : product.id === 4 ? (
             <>
               Gestão de
               <br />

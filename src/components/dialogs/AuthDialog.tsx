@@ -8,55 +8,106 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+import { login, register } from "@/services/authService"
+import type { Customer } from "@/services/authService"
+
 type AuthDialogProps = {
   mode: "login" | "register" | null
   onClose: () => void
   onSwitch: (mode: "login" | "register") => void
+  onAuthenticated: (customer: Customer) => void
 }
 
-export const AuthDialog = ({ mode, onClose, onSwitch }: AuthDialogProps) => {
-  const [notice, setNotice] = useState(false)
-  function switchMode(nextMode: "login" | "register") {
-    setNotice(false)
+export const AuthDialog = ({
+  mode,
+  onClose,
+  onSwitch,
+  onAuthenticated,
+}: AuthDialogProps) => {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+
+  const switchMode = (nextMode: "login" | "register") => {
+    setError("")
     onSwitch(nextMode)
   }
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError("")
+    setLoading(true)
+
+    const formData = new FormData(event.currentTarget)
+
+    const email = String(formData.get("email") || "")
+    const password = String(formData.get("password") || "")
+
+    try {
+      const customer =
+        mode === "register"
+          ? await register({
+              name: String(formData.get("name") || ""),
+              email,
+              password,
+            })
+          : await login({ email, password })
+
+      onAuthenticated(customer)
+      onClose()
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível realizar a autenticação.",
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="shop-dialog">
         <span className="eyebrow">ADVOGADO DO MEI</span>
+
         <DialogTitle>
           {mode === "register" ? "Crie sua conta" : "Bem-vindo de volta"}
         </DialogTitle>
+
         <DialogDescription>
           {mode === "register"
             ? "Seus materiais e conhecimento em um só lugar."
             : "Acesse sua conta para acompanhar seus materiais."}
         </DialogDescription>
-        <form
-          className="auth-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setNotice(true)
-          }}
-        >
+
+        <form className="auth-form" onSubmit={handleSubmit}>
           {mode === "register" && (
             <label>
               Nome completo
-              <input required autoComplete="name" placeholder="Seu nome" />
+              <input
+                name="name"
+                required
+                autoComplete="name"
+                placeholder="Seu nome"
+              />
             </label>
           )}
+
           <label>
             E-mail
             <input
+              name="email"
               required
               type="email"
               autoComplete="email"
               placeholder="seu@email.com"
             />
           </label>
+
           <label>
             Senha
             <input
+              name="password"
               required
               type="password"
               minLength={8}
@@ -66,22 +117,29 @@ export const AuthDialog = ({ mode, onClose, onSwitch }: AuthDialogProps) => {
               placeholder="Mínimo de 8 caracteres"
             />
           </label>
-          <button className="gold-button" type="submit">
-            {mode === "register" ? "CRIAR CONTA" : "ENTRAR"}{" "}
-            <ArrowRight size={15} />
+
+          {error && (
+            <p role="alert" className="integration-notice">
+              {error}
+            </p>
+          )}
+
+          <button className="gold-button" type="submit" disabled={loading}>
+            {loading
+              ? "AGUARDE..."
+              : mode === "register"
+                ? "CRIAR CONTA"
+                : "ENTRAR"}
+            {!loading && <ArrowRight size={15} />}
           </button>
         </form>
-        {notice && (
-          <p role="status" className="integration-notice">
-            A autenticação ainda não está conectada. Nenhuma conta foi criada e
-            nenhum dado foi enviado.
-          </p>
-        )}
+
         <p className="auth-switch">
           {mode === "register"
             ? "Já tem uma conta?"
             : "Ainda não tem uma conta?"}{" "}
           <button
+            type="button"
             onClick={() =>
               switchMode(mode === "register" ? "login" : "register")
             }
@@ -89,9 +147,6 @@ export const AuthDialog = ({ mode, onClose, onSwitch }: AuthDialogProps) => {
             {mode === "register" ? "Faça login" : "Cadastre-se"}
           </button>
         </p>
-        <small className="demo-price">
-          Tela demonstrativa. Acesso disponível após a integração.
-        </small>
       </DialogContent>
     </Dialog>
   )

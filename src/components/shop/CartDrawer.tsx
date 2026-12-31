@@ -8,28 +8,30 @@ import {
 } from "@/components/ui/sheet"
 import { CartItem } from "@/components/shop/CartItem"
 import { CartSummary } from "@/components/shop/CartSummary"
-import { products, type CartItem as CartItemType } from "@/lib/shop"
+import type { CartItem as CartItemType, Product } from "@/lib/shop"
 
 type CartDrawerProps = {
   open: boolean
   checkout: boolean
   items: CartItemType[]
+  productsById: Record<number, Product>
   count: number
   total: number
   onOpenChange: (open: boolean) => void
   onCheckout: (checkout: boolean) => void
-  onQuantityChange: (id: string, quantity: number) => void
+  onRemove: (productId: number) => void
 }
 
 export const CartDrawer = ({
   open,
   checkout,
   items,
+  productsById,
   count,
   total,
   onOpenChange,
   onCheckout,
-  onQuantityChange,
+  onRemove,
 }: CartDrawerProps) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -37,16 +39,19 @@ export const CartDrawer = ({
         <SheetTitle>
           {checkout ? "Resumo da compra" : "Seu carrinho"}
         </SheetTitle>
+
         <SheetDescription>
           {checkout
             ? "Confira seus materiais e os dados de identificação."
             : `${count} ${count === 1 ? "item selecionado" : "itens selecionados"}`}
         </SheetDescription>
+
         {items.length === 0 ? (
           <div className="empty-cart">
             <ShoppingBag size={46} />
             <h3>Seu carrinho está vazio</h3>
             <p>Explore os materiais e encontre seu próximo passo.</p>
+
             <button className="gold-button" onClick={() => onOpenChange(false)}>
               CONHECER MATERIAIS
             </button>
@@ -55,20 +60,20 @@ export const CartDrawer = ({
           <>
             <div className="cart-items">
               {items.map((item) => {
-                const product = products.find(
-                  (candidate) => candidate.id === item.id,
-                )
+                const product = productsById[item.productId]
+
                 return product ? (
                   <CartItem
-                    key={item.id}
-                    item={item}
+                    key={item.productId}
                     product={product}
-                    onQuantityChange={onQuantityChange}
+                    onRemove={onRemove}
                   />
                 ) : null
               })}
             </div>
+
             <CartSummary total={total} />
+
             {checkout ? (
               <CheckoutFields onBack={() => onCheckout(false)} />
             ) : (
@@ -84,27 +89,28 @@ export const CartDrawer = ({
   )
 }
 
-function CheckoutFields({ onBack }: { onBack: () => void }) {
+const CheckoutFields = ({ onBack }: { onBack: () => void }) => {
   return (
     <div className="checkout-fields">
       <label>
         Nome completo
         <input autoComplete="name" placeholder="Seu nome" />
       </label>
+
       <label>
         E-mail
         <input type="email" autoComplete="email" placeholder="seu@email.com" />
       </label>
+
       <div className="integration-notice">
         <ShieldCheck size={20} />
-        <p>
-          O pagamento ainda não está disponível. Nenhuma compra será realizada e
-          seus dados não serão enviados.
-        </p>
+        <p>O pagamento será iniciado após a confirmação dos dados da compra.</p>
       </div>
+
       <button className="gold-button" disabled>
-        PAGAMENTO EM BREVE
+        CONTINUAR
       </button>
+
       <button className="details-button" onClick={onBack}>
         VOLTAR AO CARRINHO
       </button>
@@ -112,23 +118,25 @@ function CheckoutFields({ onBack }: { onBack: () => void }) {
   )
 }
 
-function CartActions({
+const CartActions = ({
   onCheckout,
   onClose,
 }: {
   onCheckout: () => void
   onClose: () => void
-}) {
+}) => {
   return (
     <>
       <button className="gold-button" onClick={onCheckout}>
         CONTINUAR PARA O RESUMO <ArrowRight size={14} />
       </button>
+
       <button className="details-button" onClick={onClose}>
         CONTINUAR EXPLORANDO
       </button>
+
       <p className="cart-disclaimer">
-        Valores demonstrativos. Carrinho mantido apenas durante esta visita.
+        Os produtos selecionados permanecem no carrinho durante esta visita.
       </p>
     </>
   )

@@ -1,13 +1,22 @@
 import { ProductCard } from "@/components/shop/ProductCard"
 import { SectionHeading } from "@/components/landing/SectionHeading"
-import { products, type Product } from "@/lib/shop"
+import type { Product } from "@/lib/shop"
 
 type MaterialsProps = {
+  products: Product[]
+  loading: boolean
+  error: boolean
   onAdd: (product: Product) => void
   onDetails: (product: Product) => void
 }
 
-export const Materials = ({ onAdd, onDetails }: MaterialsProps) => {
+export const Materials = ({
+  products,
+  loading,
+  error,
+  onAdd,
+  onDetails,
+}: MaterialsProps) => {
   return (
     <section id="materiais" className="materials light-section">
       <div className="section-wrap">
@@ -22,19 +31,34 @@ export const Materials = ({ onAdd, onDetails }: MaterialsProps) => {
           }
           description="Recursos pensados para acompanhar você na prática."
         />
-        <div className="products-grid">
-          {products.map((product) => (
-            <ProductCard
-              product={product}
-              onAdd={onAdd}
-              onDetails={onDetails}
-              key={product.id}
-            />
-          ))}
-        </div>
+
+        {loading && <p>Carregando materiais...</p>}
+
+        {error && (
+          <p role="alert">
+            Não foi possível carregar os materiais. Tente novamente mais tarde.
+          </p>
+        )}
+
+        {!loading && !error && products.length === 0 && (
+          <p>Nenhum material disponível no momento.</p>
+        )}
+
+        {!loading && !error && products.length > 0 && (
+          <div className="products-grid">
+            {products.map((product) => (
+              <ProductCard
+                product={product}
+                onAdd={onAdd}
+                onDetails={onDetails}
+                key={product.id}
+              />
+            ))}
+          </div>
+        )}
+
         <p className="catalog-note">
-          Produtos e valores ilustrativos. O catálogo definitivo será
-          disponibilizado pelo profissional.
+          Materiais digitais disponíveis para aquisição.
         </p>
       </div>
     </section>
