@@ -24,8 +24,12 @@ import { logout } from "@/services/authService"
 import type { Customer } from "@/services/authService"
 import type { Product } from "@/lib/shop"
 
-export const HomePage = () => {
-  const cart = useCart()
+type HomePageProps = {
+  cart: ReturnType<typeof useCart>
+  onNavigateCheckout: () => void
+}
+
+export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
   const catalog = useProducts()
 
   const [cartOpen, setCartOpen] = useState(false)
@@ -73,6 +77,15 @@ export const HomePage = () => {
     setCustomer(null)
   }
 
+  const handleContinueCheckout = () => {
+    if (!customer) {
+      setAuth("login")
+      return
+    }
+
+    onNavigateCheckout()
+  }
+
   return (
     <>
       <Header
@@ -105,14 +118,13 @@ export const HomePage = () => {
 
       <CartDrawer
         open={cartOpen}
-        checkout={checkout}
         items={cart.items}
         productsById={cart.productsById}
         count={cart.count}
         total={cart.total}
         onOpenChange={setCartOpen}
-        onCheckout={setCheckout}
         onRemove={removeFromCart}
+        onContinue={handleContinueCheckout}
       />
 
       <ProductDetailsDialog
