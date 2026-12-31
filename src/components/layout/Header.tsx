@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { User, LogOut, Menu, Package, ShoppingBag, X } from "lucide-react"
+import { useLocation, useNavigate } from "react-router-dom"
 
 import { Wordmark } from "@/components/layout/Wordmark"
 import type { Customer } from "@/services/authService"
@@ -30,6 +31,8 @@ export const Header = ({
   onLogout,
 }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!menuOpen) return
@@ -42,8 +45,39 @@ export const Header = ({
     return () => document.removeEventListener("keydown", closeOnEscape)
   }, [menuOpen])
 
+  const scrollToSection = (hash: string) => {
+    const section = document.getElementById(hash.slice(1))
+    section?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return
+
+    const frame = requestAnimationFrame(() => scrollToSection(location.hash))
+    return () => cancelAnimationFrame(frame)
+  }, [location.hash, location.pathname])
+
+  const navigateToSection = (hash: string) => {
+    setMenuOpen(false)
+
+    if (location.pathname !== "/") {
+      navigate({ pathname: "/", hash })
+      return
+    }
+
+    navigate({ hash })
+    requestAnimationFrame(() => scrollToSection(hash))
+  }
+
   const navigation = links.map(([href, label]) => (
-    <a href={href} onClick={() => setMenuOpen(false)} key={href}>
+    <a
+      href={`/${href}`}
+      onClick={(event) => {
+        event.preventDefault()
+        navigateToSection(href)
+      }}
+      key={href}
+    >
       {label}
     </a>
   ))
@@ -51,7 +85,14 @@ export const Header = ({
   return (
     <header className="site-header">
       <div className="header-inner">
-        <a className="wordmark" href="#inicio">
+        <a
+          className="wordmark"
+          href="/#inicio"
+          onClick={(event) => {
+            event.preventDefault()
+            navigateToSection("#inicio")
+          }}
+        >
           <Wordmark />
         </a>
 
@@ -140,6 +181,8 @@ export const Header = ({
                 <X size={19} />
               </button>
             </div>
+
+            {navigation}
 
             {customer && (
               <div className="mobile-menu-greeting py-2">
