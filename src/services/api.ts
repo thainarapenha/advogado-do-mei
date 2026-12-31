@@ -1,9 +1,9 @@
 import { getToken } from "./authStorage"
 
-const API_URL = import.meta.env["VITE_API_URL"]
+const API_URL = import.meta.env["API_URL"]
 
 if (!API_URL) {
-  throw new Error("VITE_API_URL não foi configurada.")
+  throw new Error("API_URL não foi configurada.")
 }
 
 export const api = async <T>(

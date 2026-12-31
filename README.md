@@ -101,7 +101,7 @@ Crie um arquivo `.env` na raiz do projeto, utilizando o `.env.example` como refe
 Configure a URL da API:
 
 ```env
-VITE_API_URL=sua_url_aqui
+API_URL=sua_url_aqui
 ```
 
 Para utilizar a API hospedada, substitua o endereço local pela URL correspondente.
