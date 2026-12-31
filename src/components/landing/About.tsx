@@ -1,4 +1,4 @@
-import advogado from "@/assets/jpg/advogado.jpg"
+import advogado from "@/assets/webp/advogado.webp"
 
 export const About = () => {
   return (
@@ -14,24 +14,26 @@ export const About = () => {
       <div className="editorial-copy">
         <span className="eyebrow">SOBRE O PROFISSIONAL</span>
         <h2>
-          Conheça o profissional
+          Conhecimento jurídico
           <br />
-          por trás dos conteúdos.
+          para quem empreende.
         </h2>
         <p>
-          Acreditamos que o conhecimento jurídico deve ser claro, acessível e
-          conectado à realidade de quem precisa dele.
+          Empreender exige decisões, responsabilidade e conhecimento. Entender
+          os aspectos jurídicos do próprio negócio é parte fundamental dessa
+          jornada.
         </p>
         <p>
-          Este espaço reúne materiais e orientação para aproximar a informação
-          da prática, com atenção às necessidades de cada pessoa e compromisso
-          com uma atuação responsável.
+          O Advogado do MEI nasceu para aproximar o conhecimento jurídico da
+          realidade dos microempreendedores individuais, oferecendo conteúdos,
+          materiais e orientações que ajudam a compreender direitos, deveres e
+          obrigações.
         </p>
-        <span className="about-note">
-          Apresentação demonstrativa. Nome, trajetória e identificação
-          profissional serão informados em breve.
-        </span>
-        <div className="signature">Advogado do MEI</div>
+        <p>
+          Nosso propósito é tornar a informação jurídica mais clara e acessível,
+          contribuindo para que o MEI tome decisões com mais segurança e conduza
+          seu negócio com consciência e responsabilidade.
+        </p>
       </div>
     </section>
   )
