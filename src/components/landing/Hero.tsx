@@ -16,8 +16,7 @@ export const Hero = () => {
         <span className="eyebrow">ADVOGADO DO MEI</span>
         <h1>
           Conhecimento jurídico estratégico
-          <br className="desktop-break" /> para tomar decisões
-          <br className="desktop-break" /> <em>com segurança.</em>
+          <br className="desktop-break" /> <em>para quem empreende.</em>
         </h1>
         <p>
           Tenha acesso a materiais práticos, ferramentas profissionais e
