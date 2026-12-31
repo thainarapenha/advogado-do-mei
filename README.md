@@ -1,5 +1,7 @@
 # Advogado do MEI
 
+<img width="4940" height="2052" alt="banner-advogado-do-mei" src="https://github.com/user-attachments/assets/d5a45ccc-2f1b-4284-8949-11ba318d4628" />
+
 O **Advogado do MEI**, uma plataforma digital voltada a microempreendedores individuais, que oferece materiais digitais e serviços de orientação jurídica para auxiliar na formalização, gestão e tomada de decisões relacionadas ao negócio.
 
 O projeto foi desenvolvido como parte de um teste técnico para uma vaga de Desenvolvedor Full Stack. A aplicação funciona como uma loja virtual, permitindo explorar materiais disponíveis, serviços ofertados, consultar detalhes dos produtos, gerenciar um carrinho de compras, criar uma conta, realizar pedidos e iniciar solicitações de pagamento via PIX.
