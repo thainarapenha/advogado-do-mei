@@ -168,7 +168,7 @@ export const Header = ({
               }}
             >
               <ShoppingBag size={18} />
-              Carrinho 
+              Carrinho
             </button>
 
             {customer ? (
