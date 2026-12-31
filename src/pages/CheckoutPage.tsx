@@ -53,7 +53,7 @@ export const CheckoutPage = ({ cart }: CheckoutPageProps) => {
             </button>
           </section>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_0.85fr]">
+          <div className="grid items-stretch gap-6 lg:grid-cols-[1.55fr_0.85fr]">
             <section className="flex h-[calc(100dvh-145px)] min-h-[380px] flex-col overflow-hidden rounded-xl border border-[#B8C8DA] bg-white p-5 md:py-2">
               <div className="mb-5 shrink-0">
                 <h2 className="text-md font-semibold text-[#172D4B]">
@@ -74,7 +74,7 @@ export const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                   return (
                     <div
                       key={item.productId}
-                      className="flex items-center gap-4 py-4"
+                      className="flex items-center gap-4 border-b border-[#D5DFEA] py-4 last:border-b-0"
                     >
                       <div className="relative flex h-[76px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#B8C8DA] bg-white">
                         <ShoppingBag
@@ -103,27 +103,30 @@ export const CheckoutPage = ({ cart }: CheckoutPageProps) => {
                         <span className="mt-1 block text-xs text-[#526B89]">
                           {product.format}
                         </span>
+                      </div>
+
+                      <div className="flex shrink-0 flex-row items-end gap-4">
+                        <strong className="text-sm font-semibold text-[#172D4B]">
+                          {currency(product.price)}
+                        </strong>
 
                         <button
                           type="button"
+                          aria-label={`Remover ${product.name} do carrinho`}
+                          title="Remover produto"
                           onClick={() => cart.remove(item.productId)}
-                          className="details-button mt-2"
+                          className="shrink-0 text-[#526B89] transition-colors hover:text-red-600"
                         >
-                          <Trash2 size={13} />
-                          REMOVER
+                          <Trash2 size={18} />
                         </button>
                       </div>
-
-                      <strong className="shrink-0 text-sm font-semibold text-[#172D4B]">
-                        {currency(product.price)}
-                      </strong>
                     </div>
                   )
                 })}
               </div>
             </section>
 
-            <aside className="self-start rounded-xl border border-[#B8C8DA] bg-white p-5 shadow-sm md:p-6">
+            <aside className="flex h-[calc(100dvh-145px)] min-h-[380px] flex-col rounded-xl border border-[#B8C8DA] bg-white p-5 shadow-sm md:p-6">
               <div className="flex items-center gap-3 border-b border-[#D5DFEA] pb-5">
                 <ShoppingBag size={20} className="text-[#24466F]" />
 

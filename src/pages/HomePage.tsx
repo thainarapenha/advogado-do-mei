@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 
 import { About } from "@/components/landing/About"
 import { Benefits } from "@/components/landing/Benefits"
-import { Contact } from "@/components/landing/Contact"
 import { Consulting } from "@/components/landing/Consulting"
 import { Hero } from "@/components/landing/Hero"
 import { Materials } from "@/components/landing/Materials"
@@ -111,7 +110,6 @@ export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
         <Support onInfo={setInfo} />
         <Offer products={catalog.products} onAdd={addToCart} />
         <About />
-        <Contact onInfo={setInfo} />
       </main>
 
       <Footer onInfo={setInfo} />
