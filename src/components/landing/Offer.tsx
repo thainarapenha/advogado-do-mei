@@ -17,7 +17,7 @@ export const Offer = ({ products, onAdd }: OfferProps) => {
   const originalPrice = bundle?.originalPrice
 
   return (
-    <section className="offer section-wrap">
+    <section id="premium" className="offer section-wrap">
       <div className="offer-copy">
         <span className="eyebrow">SEU PRÓXIMO PASSO</span>
         <h2>

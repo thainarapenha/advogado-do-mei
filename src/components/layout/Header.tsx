@@ -16,6 +16,7 @@ const links = [
   ["#inicio", "Início"],
   ["#materiais", "Materiais"],
   ["#consultoria", "Consultoria"],
+  ["#premium", "Premium"],
   ["#sobre", "Sobre"],
 ] as const
 

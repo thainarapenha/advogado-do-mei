@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ShieldCheck } from "lucide-react"
+import { ArrowRight, ShieldCheck } from "lucide-react"
 
 import banner from "@/assets/jpg/docusign.jpg"
 
@@ -32,13 +32,6 @@ export const Hero = () => {
           <ShieldCheck size={14} />
           <span>Conhecimento prático. Orientação responsável.</span>
         </div>
-        <a
-          className="scroll-cue"
-          href="#solucoes"
-          aria-label="Conhecer as soluções"
-        >
-          <ArrowDown size={17} />
-        </a>
       </div>
     </section>
   )

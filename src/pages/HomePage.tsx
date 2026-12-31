@@ -56,9 +56,6 @@ export const HomePage = ({cart, onNavigateCheckout}: HomePageProps) => {
     if (!result.error) {
       setDetails(null)
     }
-
-    setCheckout(false)
-    setCartOpen(true)
   }
 
   const removeFromCart = (productId: number) => {
