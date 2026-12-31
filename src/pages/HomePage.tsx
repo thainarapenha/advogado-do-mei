@@ -16,6 +16,8 @@ import { Header } from "@/components/layout/Header"
 import { CartDrawer } from "@/components/shop/CartDrawer"
 import { ProductDetailsDialog } from "@/components/dialogs/ProductDetailsDialog"
 import { useCart } from "@/hooks/useCart"
+import { useProducts } from "@/hooks/useProducts"
+import { notifyCartAdd, notifyCartRemoved } from "@/lib/cartNotifications"
 import { getCurrentCustomer } from "@/services/customerService"
 import { getToken, removeToken } from "@/services/authStorage"
 import { logout } from "@/services/authService"
@@ -24,6 +26,7 @@ import type { Product } from "@/lib/shop"
 
 export const HomePage = () => {
   const cart = useCart()
+  const catalog = useProducts()
 
   const [cartOpen, setCartOpen] = useState(false)
   const [checkout, setCheckout] = useState(false)
@@ -44,10 +47,20 @@ export const HomePage = () => {
   }, [])
 
   const addToCart = (product: Product) => {
-    cart.add(product)
-    setDetails(null)
+    const result = cart.add(product)
+    notifyCartAdd(result)
+
+    if (!result.error) {
+      setDetails(null)
+    }
+
     setCheckout(false)
     setCartOpen(true)
+  }
+
+  const removeFromCart = (productId: number) => {
+    cart.remove(productId)
+    notifyCartRemoved()
   }
 
   const openCart = () => {
@@ -73,11 +86,17 @@ export const HomePage = () => {
       <main>
         <Hero />
         <Solutions />
-        <Materials onAdd={addToCart} onDetails={setDetails} />
+        <Materials
+          products={catalog.products}
+          loading={catalog.loading}
+          error={catalog.error}
+          onAdd={addToCart}
+          onDetails={setDetails}
+        />
         <Consulting onInfo={setInfo} />
         <Benefits />
         <Support onInfo={setInfo} />
-        <Offer onAdd={addToCart} />
+        <Offer products={catalog.products} onAdd={addToCart} />
         <About />
         <Contact onInfo={setInfo} />
       </main>
@@ -88,11 +107,12 @@ export const HomePage = () => {
         open={cartOpen}
         checkout={checkout}
         items={cart.items}
+        productsById={cart.productsById}
         count={cart.count}
         total={cart.total}
         onOpenChange={setCartOpen}
         onCheckout={setCheckout}
-        onQuantityChange={cart.updateQuantity}
+        onRemove={removeFromCart}
       />
 
       <ProductDetailsDialog

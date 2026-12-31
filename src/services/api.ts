@@ -8,7 +8,7 @@ if (!API_URL) {
 
 export const api = async <T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> => {
   const headers = new Headers(options.headers)
   const token = getToken()
@@ -28,7 +28,7 @@ export const api = async <T>(
 
   if (!response.ok) {
     throw new Error(
-      data?.error || data?.message || "Erro ao comunicar com a API."
+      data?.error || data?.message || "Erro ao comunicar com a API.",
     )
   }
 

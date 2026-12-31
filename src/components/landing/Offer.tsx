@@ -1,14 +1,20 @@
 import { ArrowRight, Check, Layers3 } from "lucide-react"
 
-import { products, type Product } from "@/lib/shop"
+import { currency, type Product } from "@/lib/shop"
 
-type OfferProps = { onAdd: (product: Product) => void }
+type OfferProps = {
+  products: Product[]
+  onAdd: (product: Product) => void
+}
 
-export const Offer = ({ onAdd }: OfferProps) => {
-  function addCombo() {
-    const combo = products.find((product) => product.id === "combo")
-    if (combo) onAdd(combo)
+export const Offer = ({ products, onAdd }: OfferProps) => {
+  const bundle = products.find((product) => product.id === 6)
+
+  function addBundle() {
+    if (bundle) onAdd(bundle)
   }
+
+  const originalPrice = bundle?.originalPrice
 
   return (
     <section className="offer section-wrap">
@@ -41,14 +47,18 @@ export const Offer = ({ onAdd }: OfferProps) => {
       <div className="offer-card">
         <span className="offer-tag">COMBO ESSENCIAL</span>
         <Layers3 size={30} />
-        <p>Um investimento em conhecimento.</p>
-        <del>De R$ 129,80 por</del>
-        <strong>
-          R$ 109<span>,90</span>
-        </strong>
+        {bundle ? (
+          <>
+            <p>{bundle.name}</p>
+            {originalPrice && <del>De {currency(originalPrice)} por</del>}
+            <strong>{currency(bundle.price)}</strong>
+          </>
+        ) : (
+          <p>Combo indisponível no momento.</p>
+        )}
         <span className="offer-payment">Valor demonstrativo à vista</span>
         <div className="offer-divider" />
-        <button className="gold-button" onClick={addCombo}>
+        <button className="gold-button" onClick={addBundle} disabled={!bundle}>
           GARANTIR MEU ACESSO <ArrowRight size={14} />
         </button>
         <small>Condições de pagamento a definir.</small>

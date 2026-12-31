@@ -9,7 +9,11 @@ type ProductCardProps = {
   onDetails: (product: Product) => void
 }
 
-export const ProductCard = ({ product, onAdd, onDetails }: ProductCardProps) => {
+export const ProductCard = ({
+  product,
+  onAdd,
+  onDetails,
+}: ProductCardProps) => {
   return (
     <article className="product-card">
       <ProductCover product={product} />

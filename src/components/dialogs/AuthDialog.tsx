@@ -58,7 +58,7 @@ export const AuthDialog = ({
       setError(
         error instanceof Error
           ? error.message
-          : "Não foi possível realizar a autenticação."
+          : "Não foi possível realizar a autenticação.",
       )
     } finally {
       setLoading(false)
