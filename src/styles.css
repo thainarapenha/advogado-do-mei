@@ -1221,6 +1221,36 @@ input:focus {
 .auth-switch button {
   color: var(--primary);
 }
+@media (max-width: 488px) {
+  .auth-dialog {
+    width: calc(100% - 32px);
+    max-width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  .auth-dialog > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .auth-form,
+  .auth-form label {
+    min-width: 0;
+  }
+  .auth-form input,
+  .auth-form .gold-button {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .auth-form .gold-button {
+    width: 100%;
+  }
+  .auth-switch {
+    overflow-wrap: anywhere;
+  }
+}
 @media (min-width: 1500px) {
   .hero-photo img {
     object-position: center 42%;
