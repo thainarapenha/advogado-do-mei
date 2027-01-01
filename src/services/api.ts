@@ -1,8 +1,8 @@
 import { getToken } from "./authStorage"
 
-const API_URL = import.meta.env["VITE_API_URL"]
+const VITE_API_URL = import.meta.env["VITE_API_URL"]
 
-if (!API_URL) {
+if (!VITE_API_URL) {
   throw new Error("VITE_API_URL não foi configurada.")
 }
 
@@ -19,7 +19,7 @@ export const api = async <T>(
     headers.set("Authorization", `Bearer ${token}`)
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(`${VITE_API_URL}${endpoint}`, {
     ...options,
     headers,
   })
