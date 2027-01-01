@@ -74,7 +74,7 @@ export const Materials = ({
         />
 
         {!loading && !error && individualProducts.length > 0 && (
-          <div className="mb-6 mt-9 flex items-end justify-between gap-4">
+          <div className="mb-6 mt-9 flex flex-row flex-nowrap items-end justify-between gap-2">
             <div className="flex flex-col items-start gap-3">
               <div className="flex items-center gap-2 text-[10px] text-gray-500">
                 <span className="font-semibold text-[#172b4d]">
@@ -87,7 +87,7 @@ export const Materials = ({
                 <span>Explore nossos conteúdos</span>
               </div>
 
-              <div className="flex items-center gap-2 border border-gray-200 bg-white px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2 border border-gray-200 bg-white px-3 py-2">
                 <Filter
                   size={15}
                   strokeWidth={1.8}
@@ -119,7 +119,7 @@ export const Materials = ({
 
             {totalPages > 1 && (
               <nav
-                className="flex items-center gap-2"
+                className="flex shrink-0 flex-nowrap items-center gap-2"
                 aria-label="Paginação dos materiais"
               >
                 <button
@@ -127,38 +127,17 @@ export const Materials = ({
                   disabled={currentPage === 1}
                   aria-label="Página anterior"
                   onClick={() => setCurrentPage((page) => page - 1)}
-                  className="flex h-9 w-9 items-center justify-center border border-gray-200 bg-white text-[#172b4d] transition-colors hover:border-[#b99a62] hover:text-[#a17e43] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center border border-gray-200 bg-white text-[#172b4d] transition-colors hover:border-[#b99a62] hover:text-[#a17e43] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronLeft size={18} />
                 </button>
-
-                <div className="flex items-center gap-1.5">
-                  {Array.from(
-                    { length: totalPages },
-                    (_, index) => index + 1,
-                  ).map((page) => (
-                    <button
-                      type="button"
-                      key={page}
-                      aria-current={currentPage === page ? "page" : undefined}
-                      onClick={() => setCurrentPage(page)}
-                      className={`flex h-9 w-9 items-center justify-center border text-xs transition-colors ${
-                        currentPage === page
-                          ? "border-[#172b4d] bg-[#172b4d] text-white"
-                          : "border-gray-200 bg-white text-[#172b4d] hover:border-[#b99a62]"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
 
                 <button
                   type="button"
                   disabled={currentPage === totalPages}
                   aria-label="Próxima página"
                   onClick={() => setCurrentPage((page) => page + 1)}
-                  className="flex h-9 w-9 items-center justify-center border border-gray-200 bg-white text-[#172b4d] transition-colors hover:border-[#b99a62] hover:text-[#a17e43] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center border border-gray-200 bg-white text-[#172b4d] transition-colors hover:border-[#b99a62] hover:text-[#a17e43] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronRight size={18} />
                 </button>
